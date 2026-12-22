@@ -1,1 +1,83 @@
-# turbo-dash
+# Turbo Dash
+
+A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster and smoother on Windows, **without changing how the game looks or plays**. No textures, effects or physics are changed. It makes the game's own work cheaper: it spreads heavy work across CPU cores, waits less on RAM, skips work whose result wouldn't change, and stops Windows from slowing the game down.
+
+> **Only for Geometry Dash 2.2091 on Windows.** Several features replace pieces of the game's code. Each one first checks that the game's code is byte-for-byte what it expects; if it isn't (another GD version, or another mod changed the same code), that feature turns itself off and the game runs its own code instead.
+
+## Requirements
+
+- Geometry Dash **2.2091** (Windows, Steam)
+- Geode **6.1.0**
+- [Async Load API](https://geode-sdk.org/mods/dankmeme.async-load-api) (installed automatically as a dependency)
+
+## Install
+
+Download `lubama8185.turbo-dash.geode` from the latest [Actions build](../../actions) (or build it yourself, below) and put it in:
+
+```
+Geometry Dash\geode\mods
+```
+
+Then start the game. All settings are in Geode's mod list: Turbo Dash → settings (gear icon).
+
+## What it does
+
+### Smoother frames
+
+| Setting | Default | What it does |
+|---|---|---|
+| Precise frame timing | On | Asks Windows for a 1 ms timer so GD's frame limiter wakes up on time. Fixes uneven frame pacing. |
+| Block power throttling | On | Stops Windows from putting GD into Efficiency Mode or slowing its timer when it isn't focused. |
+| Game thread scheduling | On | Registers GD's main thread with the Windows multimedia scheduler, so background apps interrupt it less. |
+| Above-normal process priority | On | Slightly more CPU priority than background programs (Above Normal, not High). |
+| Use the fast GPU | Off | Laptops with two graphics chips only: runs GD on the dedicated GPU. |
+| Low input delay frames (experimental) | Off | Makes the CPU wait for the GPU each frame when FPS is below about 500. Off by default: on a fast GPU it costs FPS without lowering delay. |
+
+### Faster gameplay
+
+| Setting | Default | What it does |
+|---|---|---|
+| Faster visibility check | On | Replaces the game's "which objects are on screen" loop with an equivalent one that skips 4–5 function calls per object, and refreshes moved objects' on-screen boxes inline. |
+| Multi-core visibility check | On | Splits that check across CPU cores when 4096+ objects are near the camera. Same result as one core. |
+| Multi-core object moving | On | Moves big groups of objects (2048+, from move/rotate/follow triggers) on several cores at once. |
+| Multi-core particles | On | Updates particle systems on several cores when the level has 3000+ live particles. |
+| Memory prefetching | On | While moving objects, checking visibility and restarting, asks the CPU to load the next objects from RAM early. Doesn't change what the game does, only when memory is read. |
+| Skip unneeded section updates | On | Does the game's "did this object move into a new level section?" check inline and only calls the game when it really changed. |
+| Faster sprite drawing | On | While one sprite is prepared for drawing, the next sprites' memory is already on its way. Same calls in the same order. |
+| Skip unchanged text | On | Text labels (like the percentage) are only rebuilt when their text changes. |
+
+### Loading and restarts
+
+| Setting | Default | What it does |
+|---|---|---|
+| Fast loading | On | Loads all sprite sheets on every CPU thread at once, so the game starts faster. Turns itself off if Blaze is installed. |
+| Load level audio first | On | Loads every sound effect used by SFX triggers before the level starts (from the start position on), instead of freezing the first time each one plays. |
+| Keep song loaded on restart | On | Keeps the level's song open across deaths and restarts instead of reopening it each time (saves a 20–30 ms freeze). |
+| Keep Bismuth full-quality | On | If Bismuth is installed, turns off its "sprite meshes" option once, since it makes spike edges look jagged. |
+
+### Profiler (for testing)
+
+| Setting | Default | What it does |
+|---|---|---|
+| Profiler | Off | Measures where each frame's time goes (physics, triggers, visibility, drawing, particles, restarts) and writes a summary plus the slowest frames to the Geode log when you leave a level. Costs a few percent FPS while on. |
+| Profiler: per-object counts | Off | Extra counters for diagnosis. Slows the game down a lot while on. |
+
+## Results
+
+On a Ryzen 5 5600X + RTX 5060 with a 165 Hz monitor, the heavy level *Anathema* runs at about 2,300–2,400 FPS for the whole level, and the multi-millisecond spikes in its densest sections went from frequent to rare. Exact gains depend on the level: object-heavy and trigger-heavy levels benefit most.
+
+## If something looks wrong
+
+Every feature has its own setting. If a level behaves differently, objects pop in or out, particles look wrong or the game crashes, turn off the most recently added features one at a time and restart GD. Please open an issue with your Geode log (`Geometry Dash\geode\logs`).
+
+## Building it yourself
+
+You need [CMake](https://cmake.org), [Ninja](https://ninja-build.org), Clang (`scoop install llvm ninja`), and the Geode SDK (`geode sdk install`, which sets `GEODE_SDK`).
+
+Close Geometry Dash, then double-click **`build.bat`**. It builds the mod and copies it into your Geode mods folder. Run `build.ps1 -Clean` to start from a fresh build folder if CMake acts up. If GD is installed somewhere other than Steam's default folder, edit `$ModsDir` at the top of `build.ps1`.
+
+Every push is also built by GitHub Actions; the `.geode` file is attached to each run.
+
+## License
+
+No license has been chosen yet, so all rights are reserved by the author. Ask before reusing the code.
