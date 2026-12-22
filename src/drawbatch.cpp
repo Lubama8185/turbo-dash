@@ -1,4 +1,4 @@
-// EXPERIMENTAL: faster sprite batch drawing ("Faster sprite drawing").
+// faster sprite batch drawing ("Faster sprite drawing").
 //
 // Most of what GD draws goes through CCSpriteBatchNode::draw. Before handing
 // the batch to the GPU, that function walks every sprite in the batch and
@@ -186,5 +186,5 @@ $on_mod(Loaded) {
 	g_blendFunc = reinterpret_cast<VoidUU>(dll + kBlendFunc);
 	g_drawQuads = reinterpret_cast<VoidPtr>(dll + kDrawQuads);
 	g_enabled = true;
-	log::info("Faster sprite drawing: ON (experimental, batches of {}+ sprites)", kMinSprites);
+	log::info("Faster sprite drawing: ON (batches of {}+ sprites)", kMinSprites);
 }

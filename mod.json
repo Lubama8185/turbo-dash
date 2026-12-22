@@ -5,7 +5,7 @@
 	},
 	"id": "lubama8185.turbo-dash",
 	"name": "Turbo Dash",
-	"version": "v1.11.0",
+	"version": "v1.11.1",
 	"developer": "Lubama8185",
 	"description": "Faster, smoother Geometry Dash on Windows with zero change to how the game looks or plays.",
 	"settings": {
@@ -116,9 +116,9 @@
 		},
 		"fast-batch-draw": {
 			"type": "bool",
-			"name": "Faster sprite drawing (experimental)",
+			"name": "Faster sprite drawing",
 			"description": "Speeds up the step where the game prepares every sprite for drawing: while one sprite is processed, the next sprites' memory is already being loaded. Same work in the same order, only less waiting on RAM. Turns itself off if your game files don't match GD 2.2091.",
-			"default": false,
+			"default": true,
 			"requires-restart": true
 		},
 		"memory-prefetch": {
