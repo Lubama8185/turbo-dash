@@ -1,17 +1,18 @@
-First public release of Turbo Dash.
+**Beta: experimental Android support.** Windows players get no changes in this version; you don't need to update.
 
-**Install:** download `lubama8185.turbo-dash.geode` below and put it in `Geometry Dash\geode\mods`, then start the game. Geode installs the Async Load API dependency for you.
+**This Android build has not been tested on a real phone yet.** Please try it and report back (see below).
 
-**Requires:** Geometry Dash 2.2091 (Windows) and Geode 6.1.0.
+**Install on Android:** download `lubama8185.turbo-dash.geode` below and add it to Geode in the [Geode Android launcher](https://github.com/geode-sdk/android-launcher). Requires Geometry Dash 2.2091 and Geode 6.1.0. Geode installs the Async Load API dependency for you.
 
-**What's in it:**
-- Multi-core object moving, visibility checks and particles
-- Faster visibility check, section updates and sprite drawing, plus memory prefetching
-- Sound effects preloaded before the level starts (works with start positions), and the song kept open across restarts
-- Precise frame timing, no power throttling, and better thread and process priority on Windows
+**What's in the Android build:**
+- Higher priority for the game's main thread (if Android allows it)
+- Optional: keep the game on the phone's fast CPU cores (off by default, try it on)
 - Fast loading of sprite sheets on all CPU threads
-- An optional profiler that logs where each frame's time goes
+- Skip rebuilding text labels that didn't change
+- The profiler (off by default)
 
-Every feature has its own setting and checks the game's code before changing anything, turning itself off on any other GD version. See the README for details.
+The faster visibility check, section updates, sprite drawing, multi-core moving and particles, memory prefetching, audio preloading and the song cache are Windows-only for now: they patch the Windows version of the game's code.
 
-Made by Claude (Anthropic's AI model) with Lubama8185, who tested every version.
+**How to help test:** turn on the Profiler in Turbo Dash's settings, play a level, leave it through the pause menu, then open the launcher's logs (`geode-launcher://logs`) and post them in a GitHub issue with your phone model. Crashes, glitches, before/after FPS and "everything works" are all useful.
+
+Made by Claude (Anthropic's AI model) with Lubama8185.

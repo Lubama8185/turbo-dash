@@ -1,14 +1,14 @@
 # Turbo Dash
 
-A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster and smoother on Windows, **without changing how the game looks or plays**. No textures, effects or physics are changed. It makes the game's own work cheaper: it spreads heavy work across CPU cores, waits less on RAM, skips work whose result wouldn't change, and stops Windows from slowing the game down.
+A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster and smoother on Windows (and, as an experimental beta, Android), **without changing how the game looks or plays**. No textures, effects or physics are changed. It makes the game's own work cheaper: it spreads heavy work across CPU cores, waits less on RAM, skips work whose result wouldn't change, and stops Windows from slowing the game down.
 
 > Turbo Dash was written by **Claude**, Anthropic's AI model, working with [Lubama8185](https://github.com/Lubama8185): Claude reverse-engineered the game's code, wrote the mod and its tests, and tuned each feature from profiler logs of real play sessions; Lubama8185 tested every version in game.
 
-> **Only for Geometry Dash 2.2091 on Windows.** Several features replace pieces of the game's code. Each one first checks that the game's code is byte-for-byte what it expects; if it isn't (another GD version, or another mod changed the same code), that feature turns itself off and the game runs its own code instead.
+> **Only for Geometry Dash 2.2091.** Several features replace pieces of the game's code. Each one first checks that the game's code is byte-for-byte what it expects; if it isn't (another GD version, or another mod changed the same code), that feature turns itself off and the game runs its own code instead.
 
 ## Requirements
 
-- Geometry Dash **2.2091** (Windows, Steam)
+- Geometry Dash **2.2091** on Windows (Steam), or on Android for the beta (see below)
 - Geode **6.1.0**
 - [Async Load API](https://geode-sdk.org/mods/dankmeme.async-load-api) (installed automatically as a dependency)
 
@@ -63,6 +63,25 @@ Then start the game. All settings are in Geode's mod list: Turbo Dash → settin
 |---|---|---|
 | Profiler | Off | Measures where each frame's time goes (physics, triggers, visibility, drawing, particles, restarts) and writes a summary plus the slowest frames to the Geode log when you leave a level. Costs a few percent FPS while on. |
 | Profiler: per-object counts | Off | Extra counters for diagnosis. Slows the game down a lot while on. |
+
+## Android (experimental beta: testers wanted)
+
+Turbo Dash v1.1.0 betas also run on Android through the [Geode Android launcher](https://github.com/geode-sdk/android-launcher). **It has not been tested on a real phone yet**, so expect rough edges and please report how it goes.
+
+What the Android build includes:
+
+| Setting | Default | What it does on Android |
+|---|---|---|
+| Game thread scheduling | On | Raises the priority of GD's main thread, if Android allows it. |
+| Android: keep the game on fast cores | Off | Keeps GD's main thread on the phone's fast CPU cores. Try it on and compare. |
+| Fast loading | On | Loads sprite sheets on all CPU threads (Async Load API). |
+| Skip unchanged text | On | Same as on Windows. |
+| Low input delay frames | Off | Same as on Windows. |
+| Profiler | Off | Same as on Windows, without the between-frame breakdown. |
+
+Not included on Android: the faster visibility check, section updates and sprite drawing, multi-core moving and particles, memory prefetching, audio preloading and the song cache. Those patch machine code found in the Windows version of the game; the Android game is a different program and would need its own reverse engineering.
+
+**Beta testing:** install the `.geode` from the latest pre-release on the [Releases](../../releases) page. Turn on the **Profiler**, play a level, leave it through the pause menu, then open the launcher's logs (`geode-launcher://logs`) and share them in an issue with your phone model. Crashes, visual glitches, "it works fine" and before/after FPS numbers are all useful.
 
 ## Results
 
