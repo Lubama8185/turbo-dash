@@ -1,6 +1,9 @@
-// Adaptive low input delay: only makes the CPU wait for the GPU after each
-// frame when FPS is low (under ~500). At high FPS a queued frame is a fraction
-// of a millisecond old, so waiting would only cost FPS.
+// Low input delay (off by default): makes the CPU wait for the GPU after each
+// frame when FPS is low (under ~500). Testing showed it costs a lot of speed
+// when the CPU is the bottleneck, so it is opt-in.
+// Also times swapBuffers for the profiler ("present").
+#include "prof.hpp"
+
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCEGLView.hpp>
 
@@ -18,6 +21,7 @@ namespace {
 
 class $modify(TurboFrameView, CCEGLView) {
 	void swapBuffers() {
+		turbo::prof::Scope scope(turbo::prof::Zone::Present);
 		CCEGLView::swapBuffers();
 		if (!g_lowLatencySetting) return;
 

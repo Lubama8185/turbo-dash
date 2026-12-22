@@ -24,7 +24,7 @@ add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 if (WIN32)
     # winmm: timeBeginPeriod, avrt: multimedia (MMCSS) thread scheduling
-    target_link_libraries(${PROJECT_NAME} winmm avrt)
+    target_link_libraries(${PROJECT_NAME} winmm avrt psapi)
 endif()
 
 setup_geode_mod(${PROJECT_NAME})

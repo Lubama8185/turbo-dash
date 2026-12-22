@@ -5,7 +5,7 @@
 	},
 	"id": "lubama8185.turbo-dash",
 	"name": "Turbo Dash",
-	"version": "v1.3.0",
+	"version": "v1.11.0",
 	"developer": "Lubama8185",
 	"description": "Faster, smoother Geometry Dash on Windows with zero change to how the game looks or plays.",
 	"settings": {
@@ -25,9 +25,9 @@
 		},
 		"low-latency-frames": {
 			"type": "bool",
-			"name": "Low input delay frames (adaptive)",
-			"description": "When FPS drops below about 500, stops the graphics driver from queueing extra frames so your clicks show up sooner. Does nothing at higher FPS, where queued frames are too short to matter and waiting would only cost FPS.",
-			"default": true,
+			"name": "Low input delay frames (experimental)",
+			"description": "When FPS drops below about 500, makes the CPU wait for the graphics card after every frame. Off by default: on a fast GPU with a busy CPU this costs a lot of FPS in heavy levels (measured 6.3 ms vs 2.5 ms per frame) without lowering input delay.",
+			"default": false,
 			"requires-restart": true
 		},
 		"no-power-throttling": {
@@ -65,11 +65,88 @@
 			"default": true,
 			"requires-restart": true
 		},
+		"label-cache": {
+			"type": "bool",
+			"name": "Skip unchanged text",
+			"description": "Text labels (like the percentage counter) only get rebuilt when their text actually changes, instead of every frame. Looks exactly the same.",
+			"default": true,
+			"requires-restart": true
+		},
+		"preload-audio": {
+			"type": "bool",
+			"name": "Load level audio first",
+			"description": "Loads every sound effect the level's SFX triggers use before the level starts (GD normally loads them the first time they play, which can freeze the game for a moment), and pre-reads songs used by song triggers. Works with start positions and survives restarts. Uses up to ~100 MB of RAM for sound-heavy levels; the level takes a little longer to open.",
+			"default": true,
+			"requires-restart": true
+		},
+		"keep-song": {
+			"type": "bool",
+			"name": "Keep song loaded on restart",
+			"description": "GD reopens and re-scans the level's song on every restart or death, which freezes the game for 20-30 ms. This keeps the already-open song and hands it back instead. Freed when you leave the level. If the music ever starts at the wrong spot after a restart, turn this off.",
+			"default": true,
+			"requires-restart": true
+		},
+		"parallel-move": {
+			"type": "bool",
+			"name": "Multi-core object moving",
+			"description": "Moves big groups of objects (2048+) on several CPU cores at once (one per physical core). Only helps levels with huge move/rotate/follow triggers.",
+			"default": true,
+			"requires-restart": true
+		},
+		"parallel-visibility": {
+			"type": "bool",
+			"name": "Multi-core visibility check",
+			"description": "Splits the 'which objects are on screen' check across CPU cores when 4096+ objects are near the camera. Needs 'Faster visibility check' on. Gives exactly the same result as one core.",
+			"default": true,
+			"requires-restart": true
+		},
+		"parallel-particles": {
+			"type": "bool",
+			"name": "Multi-core particles",
+			"description": "Updates particle systems on several CPU cores at once when the level has 3000+ live particles. Particles in shared batches or that remove themselves stay on the game thread, and uploading to the GPU always happens on the game thread. Turn off if particles look wrong or the game crashes.",
+			"default": true,
+			"requires-restart": true
+		},
+		"fast-visibility": {
+			"type": "bool",
+			"name": "Faster visibility check",
+			"description": "Replaces the game's 'which objects are on screen' loop with a copy that skips 4-5 function calls per object. Same results, same order. Only works on GD 2.2091 and turns itself off if the game code doesn't match. If objects pop in or out wrongly, turn this off.",
+			"default": true,
+			"requires-restart": true
+		},
+		"fast-batch-draw": {
+			"type": "bool",
+			"name": "Faster sprite drawing (experimental)",
+			"description": "Speeds up the step where the game prepares every sprite for drawing: while one sprite is processed, the next sprites' memory is already being loaded. Same work in the same order, only less waiting on RAM. Turns itself off if your game files don't match GD 2.2091.",
+			"default": false,
+			"requires-restart": true
+		},
+		"memory-prefetch": {
+			"type": "bool",
+			"name": "Memory prefetching",
+			"description": "While moving objects, checking visibility (if that's on) and restarting a level, asks the CPU to start loading the next objects from RAM early so it waits less. Doesn't change what the game does, only when memory is read.",
+			"default": true,
+			"requires-restart": true
+		},
+		"fast-sections": {
+			"type": "bool",
+			"name": "Skip unneeded section updates",
+			"description": "When an object moves, the game calls a function to check whether it crossed into a new level section, which almost never happens. This does that same check inline and only calls the game when the section really changed. Same math, tested to match exactly. Turns itself off in the editor or if another mod hooks that function.",
+			"default": true,
+			"requires-restart": true
+		},
 		"profiler": {
 			"type": "bool",
 			"name": "Profiler",
-			"description": "While you play a level, measures where each frame's time goes (game logic, visibility, drawing) and writes a summary to the Geode log when you leave the level. Costs almost nothing.",
-			"default": true,
+			"description": "While you play a level, measures where each frame's time goes (physics, each trigger type, particles, visibility, drawing, restarts) and writes a summary plus the 10 slowest frames to the Geode log when you leave the level through the pause menu. Turn it off once you're done testing.",
+			"default": false,
+			"requires-restart": true
+		},
+		"profiler-detail": {
+			"type": "bool",
+			"name": "Profiler: per-object counts",
+			"description": "Also counts objects re-sectioned, color/opacity lookups and enter effects. These run 100,000+ times per frame in heavy levels and slow the game down a lot while on, so only use this for diagnosis.",
+			"default": false,
 			"requires-restart": true
 		}
 	},
