@@ -1,13 +1,14 @@
 {
 	"geode": "6.1.0",
 	"gd": {
-		"win": "2.2091"
+		"win": "2.2091",
+		"android": "2.2091"
 	},
 	"id": "lubama8185.turbo-dash",
 	"name": "Turbo Dash",
-	"version": "v1.0.0",
+	"version": "v1.1.0-beta.1",
 	"developer": "Lubama8185",
-	"description": "Faster, smoother Geometry Dash on Windows with zero change to how the game looks or plays.",
+	"description": "Faster, smoother Geometry Dash with zero change to how the game looks or plays. Full feature set on Windows; Android support is an experimental beta.",
 	"settings": {
 		"fast-loading": {
 			"type": "bool",
@@ -19,7 +20,7 @@
 		"timer-resolution": {
 			"type": "bool",
 			"name": "Precise frame timing",
-			"description": "Asks Windows for a 1 ms timer so GD's frame limiter wakes up on time. Fixes uneven frame pacing and micro-stutter.",
+			"description": "Asks Windows for a 1 ms timer so GD's frame limiter wakes up on time. Fixes uneven frame pacing and micro-stutter. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
@@ -33,28 +34,34 @@
 		"no-power-throttling": {
 			"type": "bool",
 			"name": "Block power throttling",
-			"description": "Stops Windows from putting GD into Efficiency Mode or slowing its timer when the window isn't focused. Most useful on laptops.",
+			"description": "Stops Windows from putting GD into Efficiency Mode or slowing its timer when the window isn't focused. Most useful on laptops. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"game-thread-priority": {
 			"type": "bool",
 			"name": "Game thread scheduling",
-			"description": "Registers GD's main thread with the Windows multimedia scheduler as a game, so background apps interrupt it less.",
+			"description": "Gives GD's main thread (logic and rendering) higher priority, so background work interrupts it less. Windows: registers it with the multimedia scheduler as a game. Android (experimental): raises the thread's priority if Android allows it.",
 			"default": true,
 			"requires-restart": true
+		},
+		"android-fast-cores": {
+			"type": "bool",
+			"name": "Android: keep the game on fast cores (experimental)",
+			"description": "Android only. Phones mix fast and slow CPU cores; this keeps GD's main thread on the fast ones. Android usually does this already, so it's off by default: beta testers, try it on and compare with the profiler. Does nothing on Windows.",
+			"default": false
 		},
 		"above-normal-priority": {
 			"type": "bool",
 			"name": "Above-normal process priority",
-			"description": "Gives GD slightly more CPU priority than background programs. Uses Above Normal, not High, so your PC stays responsive.",
+			"description": "Gives GD slightly more CPU priority than background programs. Uses Above Normal, not High, so your PC stays responsive. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"high-performance-gpu": {
 			"type": "bool",
 			"name": "Use the fast GPU",
-			"description": "Only for laptops with two graphics chips: runs GD on the dedicated GPU. Off by default because desktops (like a Ryzen 5600X + RTX 5060) only have one GPU, so it does nothing there. Takes effect the next time you start GD.",
+			"description": "Only for laptops with two graphics chips: runs GD on the dedicated GPU. Off by default because desktops (like a Ryzen 5600X + RTX 5060) only have one GPU, so it does nothing there. Takes effect the next time you start GD. (Windows only; does nothing on Android.)",
 			"default": false,
 			"requires-restart": true
 		},
@@ -75,63 +82,63 @@
 		"preload-audio": {
 			"type": "bool",
 			"name": "Load level audio first",
-			"description": "Loads every sound effect the level's SFX triggers use before the level starts (GD normally loads them the first time they play, which can freeze the game for a moment), and pre-reads songs used by song triggers. Works with start positions and survives restarts. Uses up to ~100 MB of RAM for sound-heavy levels; the level takes a little longer to open.",
+			"description": "Loads every sound effect the level's SFX triggers use before the level starts (GD normally loads them the first time they play, which can freeze the game for a moment), and pre-reads songs used by song triggers. Works with start positions and survives restarts. Uses up to ~100 MB of RAM for sound-heavy levels; the level takes a little longer to open. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"keep-song": {
 			"type": "bool",
 			"name": "Keep song loaded on restart",
-			"description": "GD reopens and re-scans the level's song on every restart or death, which freezes the game for 20-30 ms. This keeps the already-open song and hands it back instead. Freed when you leave the level. If the music ever starts at the wrong spot after a restart, turn this off.",
+			"description": "GD reopens and re-scans the level's song on every restart or death, which freezes the game for 20-30 ms. This keeps the already-open song and hands it back instead. Freed when you leave the level. If the music ever starts at the wrong spot after a restart, turn this off. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"parallel-move": {
 			"type": "bool",
 			"name": "Multi-core object moving",
-			"description": "Moves big groups of objects (2048+) on several CPU cores at once (one per physical core). Only helps levels with huge move/rotate/follow triggers.",
+			"description": "Moves big groups of objects (2048+) on several CPU cores at once (one per physical core). Only helps levels with huge move/rotate/follow triggers. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"parallel-visibility": {
 			"type": "bool",
 			"name": "Multi-core visibility check",
-			"description": "Splits the 'which objects are on screen' check across CPU cores when 4096+ objects are near the camera. Needs 'Faster visibility check' on. Gives exactly the same result as one core.",
+			"description": "Splits the 'which objects are on screen' check across CPU cores when 4096+ objects are near the camera. Needs 'Faster visibility check' on. Gives exactly the same result as one core. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"parallel-particles": {
 			"type": "bool",
 			"name": "Multi-core particles",
-			"description": "Updates particle systems on several CPU cores at once when the level has 3000+ live particles. Particles in shared batches or that remove themselves stay on the game thread, and uploading to the GPU always happens on the game thread. Turn off if particles look wrong or the game crashes.",
+			"description": "Updates particle systems on several CPU cores at once when the level has 3000+ live particles. Particles in shared batches or that remove themselves stay on the game thread, and uploading to the GPU always happens on the game thread. Turn off if particles look wrong or the game crashes. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"fast-visibility": {
 			"type": "bool",
 			"name": "Faster visibility check",
-			"description": "Replaces the game's 'which objects are on screen' loop with a copy that skips 4-5 function calls per object. Same results, same order. Only works on GD 2.2091 and turns itself off if the game code doesn't match. If objects pop in or out wrongly, turn this off.",
+			"description": "Replaces the game's 'which objects are on screen' loop with a copy that skips 4-5 function calls per object. Same results, same order. Only works on GD 2.2091 and turns itself off if the game code doesn't match. If objects pop in or out wrongly, turn this off. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"fast-batch-draw": {
 			"type": "bool",
 			"name": "Faster sprite drawing",
-			"description": "Speeds up the step where the game prepares every sprite for drawing: while one sprite is processed, the next sprites' memory is already being loaded. Same work in the same order, only less waiting on RAM. Turns itself off if your game files don't match GD 2.2091.",
+			"description": "Speeds up the step where the game prepares every sprite for drawing: while one sprite is processed, the next sprites' memory is already being loaded. Same work in the same order, only less waiting on RAM. Turns itself off if your game files don't match GD 2.2091. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"memory-prefetch": {
 			"type": "bool",
 			"name": "Memory prefetching",
-			"description": "While moving objects, checking visibility (if that's on) and restarting a level, asks the CPU to start loading the next objects from RAM early so it waits less. Doesn't change what the game does, only when memory is read.",
+			"description": "While moving objects, checking visibility (if that's on) and restarting a level, asks the CPU to start loading the next objects from RAM early so it waits less. Doesn't change what the game does, only when memory is read. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},
 		"fast-sections": {
 			"type": "bool",
 			"name": "Skip unneeded section updates",
-			"description": "When an object moves, the game calls a function to check whether it crossed into a new level section, which almost never happens. This does that same check inline and only calls the game when the section really changed. Same math, tested to match exactly. Turns itself off in the editor or if another mod hooks that function.",
+			"description": "When an object moves, the game calls a function to check whether it crossed into a new level section, which almost never happens. This does that same check inline and only calls the game when the section really changed. Same math, tested to match exactly. Turns itself off in the editor or if another mod hooks that function. (Windows only; does nothing on Android.)",
 			"default": true,
 			"requires-restart": true
 		},

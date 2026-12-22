@@ -5,6 +5,7 @@
 #include "pool.hpp"
 #include "prof.hpp"
 
+#ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -13,6 +14,9 @@
 #endif
 #include <windows.h>
 #include <psapi.h>
+#else
+#include <sys/resource.h>
+#endif
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCDirector.hpp>
@@ -105,10 +109,17 @@ namespace {
 	size_t g_peakWorkingSet = 0;
 
 	unsigned long pageFaults() {
+#ifdef _WIN32
 		PROCESS_MEMORY_COUNTERS pmc{};
 		if (!K32GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) return 0;
 		g_peakWorkingSet = pmc.PeakWorkingSetSize;
 		return pmc.PageFaultCount;
+#else
+		rusage ru{};
+		if (getrusage(RUSAGE_SELF, &ru) != 0) return 0;
+		g_peakWorkingSet = static_cast<size_t>(ru.ru_maxrss) * 1024; // KB on Linux/Android
+		return static_cast<unsigned long>(ru.ru_minflt + ru.ru_majflt);
+#endif
 	}
 
 	void noteSpike(Spike const& sp) {

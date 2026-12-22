@@ -10,7 +10,25 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 project(TurboDash VERSION 1.0.0)
 
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
+if (ANDROID)
+    # EXPERIMENTAL Android build: only the features that use Geode's
+    # cross-platform hooks. Everything that patches Windows machine code
+    # (visibility, sections, sprite drawing, multi-core, audio preload,
+    # song cache, stall sampler) is Windows-only.
+    set(SOURCES
+        src/main.cpp
+        src/android.cpp
+        src/labels.cpp
+        src/fastload.cpp
+        src/latency.cpp
+        src/profiler.cpp
+        src/profdrill.cpp
+        src/profpart.cpp
+    )
+else()
+    file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
+    list(REMOVE_ITEM SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/android.cpp)
+endif()
 
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
