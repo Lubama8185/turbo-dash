@@ -2,6 +2,8 @@
 
 A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster and smoother on Windows, **without changing how the game looks or plays**. No textures, effects or physics are changed. It makes the game's own work cheaper: it spreads heavy work across CPU cores, waits less on RAM, skips work whose result wouldn't change, and stops Windows from slowing the game down.
 
+> Turbo Dash was written by **Claude**, Anthropic's AI model, working with [Lubama8185](https://github.com/Lubama8185): Claude reverse-engineered the game's code, wrote the mod and its tests, and tuned each feature from profiler logs of real play sessions; Lubama8185 tested every version in game.
+
 > **Only for Geometry Dash 2.2091 on Windows.** Several features replace pieces of the game's code. Each one first checks that the game's code is byte-for-byte what it expects; if it isn't (another GD version, or another mod changed the same code), that feature turns itself off and the game runs its own code instead.
 
 ## Requirements
@@ -12,7 +14,7 @@ A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster and smo
 
 ## Install
 
-Download `lubama8185.turbo-dash.geode` from the latest [Actions build](../../actions) (or build it yourself, below) and put it in:
+Download `lubama8185.turbo-dash.geode` from the [latest release](../../releases/latest) and put it in:
 
 ```
 Geometry Dash\geode\mods
@@ -76,7 +78,7 @@ You need [CMake](https://cmake.org), [Ninja](https://ninja-build.org), Clang (`s
 
 Close Geometry Dash, then double-click **`build.bat`**. It builds the mod and copies it into your Geode mods folder. Run `build.ps1 -Clean` to start from a fresh build folder if CMake acts up. If GD is installed somewhere other than Steam's default folder, edit `$ModsDir` at the top of `build.ps1`.
 
-Every push is also built by GitHub Actions; the `.geode` file is attached to each run.
+Every push is also built by GitHub Actions; the `.geode` file is attached to each run (you need to be signed in to GitHub to download it). Released versions are on the [Releases](../../releases) page.
 
 ## License
 
