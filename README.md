@@ -1,6 +1,7 @@
 # Turbo Dash
 
 A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster and smoother on Windows (and, as an experimental beta, Android), **without changing how the game looks or plays**. No textures, effects or physics are changed. It makes the game's own work cheaper: it spreads heavy work across CPU cores, waits less on RAM, skips work whose result wouldn't change, and stops Windows from slowing the game down.
+contact me for bugs and stuff: lucascao8185@gmail.com
 
 > Turbo Dash was written by **Claude**, Anthropic's AI model, working with [Lubama8185](https://github.com/Lubama8185): Claude reverse-engineered the game's code, wrote the mod and its tests, and tuned each feature from profiler logs of real play sessions; Lubama8185 tested every version in game.
 
