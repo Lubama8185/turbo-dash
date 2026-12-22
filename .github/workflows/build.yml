@@ -5,6 +5,11 @@ on:
   push:
     branches:
       - "**"
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,3 +27,12 @@ jobs:
         with:
           name: Turbo Dash
           path: ${{ steps.build.outputs.build-output }}
+
+      # Pushing a tag like v1.0.0 publishes a GitHub release with the .geode attached.
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Turbo Dash ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          files: ${{ steps.build.outputs.build-output }}/*.geode
