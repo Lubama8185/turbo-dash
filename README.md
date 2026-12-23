@@ -86,7 +86,25 @@ Not included on Android: the faster visibility check, section updates and sprite
 
 ## Results
 
-On a Ryzen 5 5600X + RTX 5060 with a 165 Hz monitor, the heavy level *Anathema* runs at about 2,300–2,400 FPS for the whole level, and the multi-millisecond spikes in its densest sections went from frequent to rare. Exact gains depend on the level: object-heavy and trigger-heavy levels benefit most.
+![Bar charts comparing Anathema with Turbo Dash's features off and on: FPS in each part of the level, and milliseconds per frame by step](docs/anathema-comparison.png)
+
+The heavy level *Anathema*, played once with every feature off and once with them on, with screen capture running (Ryzen 5 5600X, RTX 5060, Windows):
+
+| | Features off | Features on | Change |
+|---|---|---|---|
+| Average FPS, 8 comparable sections | 146 | 204 | +39% |
+| Time per frame, same sections | 6.85 ms | 4.91 ms | -28% |
+| Average FPS, whole level | 186 | 221 | +19% |
+| Slowest single frame, whole level | 25.5 ms | 29.7 ms | 4.2 ms slower |
+
+How to read this:
+
+- **It's one run each**, so expect some run-to-run variation. The profiler was on in both.
+- **70-80% and 80-90% are left out of the 8-section average.** Each run jumped to unusually high FPS in one of them, so they don't compare like with like. They are still in the whole-level numbers.
+- **Low input delay frames was on in the "on" run**, although it's off by default. It changes how time is split between drawing and showing the frame, and default settings may give a different result.
+- **The slowest frames didn't improve.** In both runs, the slowest one was spent waiting on the graphics driver and screen capture.
+
+Without screen capture, the same PC ran the level at about 2,300-2,400 FPS with the features on. There is no matching "off" run for that yet. Gains depend on the level.
 
 ## If something looks wrong
 
