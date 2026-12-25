@@ -6,6 +6,8 @@ A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster on Wind
 
 contact me for bugs and stuff: lucascao8185@gmail.com
 
+my in-game name: Lubama
+
 > Turbo Dash was written by **Claude**, Anthropic's AI model, working with [Lubama8185](https://github.com/Lubama8185): Claude reverse-engineered the game's code, wrote the mod and its tests, and tuned each feature from profiler logs of real play sessions; Lubama8185 tested every version in game.
 
 > **Only for Geometry Dash 2.2091.** Several features replace pieces of the game's code. Each one first checks that the game's code is byte-for-byte what it expects; if it isn't (another GD version, or another mod changed the same code), that feature turns itself off and the game runs its own code instead.
