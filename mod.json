@@ -6,7 +6,7 @@
 	},
 	"id": "lubama8185.turbo-dash",
 	"name": "Turbo Dash",
-	"version": "v1.1.0",
+	"version": "v1.2.0-beta.4",
 	"developer": "Lubama8185",
 	"description": "Faster Geometry Dash with zero change to how the game looks or plays. Full feature set on Windows; Android support is an experimental beta.",
 	"settings": {
@@ -154,6 +154,13 @@
 			"name": "Skip unneeded section updates",
 			"description": "When an object moves, the game calls a function to check whether it crossed into a new level section, which almost never happens. This does that same check inline and only calls the game when the section really changed. Same math, tested to match exactly. Turns itself off in the editor or if another mod hooks that function. (Windows only; does nothing on Android.)",
 			"default": true,
+			"requires-restart": true
+		},
+		"precise-rotation": {
+			"type": "bool",
+			"name": "Precise moving and rotating objects (changes physics)",
+			"description": "Fixes GD 2.2 accuracy bugs: positions and angles of rotating and scaling objects are rounded on every physics step and slowly drift, and moves longer than about a minute run slightly late. This keeps them exact. Unlike the rest of this mod, it changes gameplay slightly: objects can end up in slightly different places, macros recorded without it can fail, and some levels may have been verified with the drift. Turn it off for leaderboard or demon list completions. (Windows only; does nothing on Android.)",
+			"default": false,
 			"requires-restart": true
 		},
 		"feature-test": {

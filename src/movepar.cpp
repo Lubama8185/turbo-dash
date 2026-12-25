@@ -9,8 +9,10 @@
 //
 // Steps 1-3 only touch the object itself, so for big groups they are split
 // across all CPU threads. Step 4 changes shared section lists, so it runs
-// afterwards on the main thread in the original order. Small groups, or when
-// the setting is off, use the game's own function.
+// afterwards on the main thread in the original order. The helpers already
+// check which objects changed section (that only reads the object), so the
+// main thread only visits those few. Small groups, or when the setting is
+// off, use the game's own function.
 //
 // The field offsets below were read from the 2.2091 disassembly; this file
 // must be re-checked for any other GD version.
@@ -148,6 +150,20 @@ class $modify(TurboMoveObjects, GJBaseGameLayer) {
 		bool const moveX = dx != 0.0;
 		bool const moveY = dy != 0.0;
 
+		auto vtable = *reinterpret_cast<void***>(this);
+		using SectionFn = void (*)(GJBaseGameLayer*, CCObject*);
+		using ArrayFn = void (*)(GJBaseGameLayer*, CCArray*);
+		auto section = reinterpret_cast<SectionFn>(vtable[kVtSection / sizeof(void*)]);
+		auto afterArray = reinterpret_cast<ArrayFn>(vtable[kVtAfterArray / sizeof(void*)]);
+		bool const inlineSect = canInlineSections(reinterpret_cast<void*>(section));
+
+		// 1 = this object needs step 4. Written by the helpers, one byte per
+		// object; read by the main thread afterwards.
+		static std::vector<uint8_t> refile;
+		if (refile.size() < n + 8) refile.resize(n + 8);
+		uint8_t* const mark = refile.data();
+		void* const layer = this;
+
 		turbo::sharedPool().run(n, kChunk, [=](size_t begin, size_t end) {
 			for (size_t i = begin; i < end; ++i) {
 				if (prefetch && i + kAhead < end) prefetchMoveLines(arr[i + kAhead]);
@@ -165,21 +181,20 @@ class $modify(TurboMoveObjects, GJBaseGameLayer) {
 					field<double>(obj, kObjPosY) += dy;
 				}
 				field<uint16_t>(obj, kObjMovedFlags) = 0x0101;
+				mark[i] = inlineSect && sectionUnchanged(layer, obj) ? 0 : 1;
 			}
 		});
 		count(Counter::CntParallel, static_cast<int>(n));
 
 		// Section re-filing: shared data, main thread, original order.
-		auto vtable = *reinterpret_cast<void***>(this);
-		using SectionFn = void (*)(GJBaseGameLayer*, CCObject*);
-		using ArrayFn = void (*)(GJBaseGameLayer*, CCArray*);
-		auto section = reinterpret_cast<SectionFn>(vtable[kVtSection / sizeof(void*)]);
-		auto afterArray = reinterpret_cast<ArrayFn>(vtable[kVtAfterArray / sizeof(void*)]);
-		bool const inlineSect = canInlineSections(reinterpret_cast<void*>(section));
-		for (size_t i = 0; i < n; ++i) {
-			if (prefetch && i + kAhead < n) _mm_prefetch(static_cast<char const*>(static_cast<void*>(arr[i + kAhead])) + 0x240, _MM_HINT_T0);
-			if (inlineSect && sectionUnchanged(this, arr[i])) continue;
-			section(this, arr[i]);
+		std::memset(mark + n, 0, 8);
+		for (size_t i = 0; i < n; i += 8) {
+			uint64_t eight;
+			std::memcpy(&eight, mark + i, 8);
+			if (eight == 0) continue; // almost always
+			for (size_t k = i; k < std::min(i + 8, n); ++k) {
+				if (mark[k]) section(this, arr[k]);
+			}
 		}
 		afterArray(this, objects);
 	}

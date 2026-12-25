@@ -51,10 +51,10 @@ namespace {
 	constexpr char const* kFeatureNames[FeatureCount] = {
 		"Skip graphics driver waits", "Faster batch drawing", "Faster sprite drawing", "Faster visibility check",
 		"Object moving (multi-core, prefetching, section skip)",
-		"Multi-core particles", "Skip unchanged text"};
+		"Multi-core particles", "Skip unchanged text", "Visible object prefetching"};
 	// Already measured, or only active in special cases: these are tested as
 	// part of "All on", which leaves more time for the others.
-	constexpr bool kTestAlone[FeatureCount] = {true, false, false, false, false, false, false};
+	constexpr bool kTestAlone[FeatureCount] = {false, false, false, false, true, false, false, false};
 	constexpr size_t kMinRounds = 100;
 
 	struct Version {

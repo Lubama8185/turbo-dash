@@ -50,14 +50,20 @@ namespace {
 			m_count = count;
 			m_chunk = std::max<size_t>(1, chunk);
 			m_next.store(0, std::memory_order_relaxed);
-			m_busy.store(static_cast<int>(m_threads.size()), std::memory_order_relaxed);
 			{
 				std::lock_guard lock(m_mutex);
-				m_gen.fetch_add(1, std::memory_order_release);
+				uint64_t const gen = m_gen.load(std::memory_order_relaxed) + 1;
+				m_open.store(gen, std::memory_order_seq_cst);
+				m_gen.store(gen, std::memory_order_release);
 			}
 			if (m_sleepers.load(std::memory_order_acquire) > 0) m_cv.notify_all();
 			work();
-			while (m_busy.load(std::memory_order_acquire) != 0) _mm_pause();
+			// Every piece is taken now. Close the job, so a worker that is
+			// still waking up skips it, and wait only for the workers that
+			// joined. (Worker: join, then look at m_open. Here: close, then
+			// look at m_joined. So one of the two always sees the other.)
+			m_open.store(0, std::memory_order_seq_cst);
+			while (m_joined.load(std::memory_order_seq_cst) != 0) _mm_pause();
 			m_body = nullptr;
 		}
 
@@ -95,8 +101,9 @@ namespace {
 					spins = 0;
 				}
 				seen = gen;
-				work();
-				m_busy.fetch_sub(1, std::memory_order_acq_rel);
+				m_joined.fetch_add(1, std::memory_order_seq_cst);
+				if (m_open.load(std::memory_order_seq_cst) == gen) work();
+				m_joined.fetch_sub(1, std::memory_order_seq_cst);
 			}
 		}
 
@@ -104,7 +111,8 @@ namespace {
 		std::mutex m_mutex;
 		std::condition_variable m_cv;
 		std::atomic<uint64_t> m_gen{0};
-		std::atomic<int> m_busy{0};
+		std::atomic<uint64_t> m_open{0}; // the job that can be joined now, 0 = none
+		std::atomic<int> m_joined{0};    // workers inside a job
 		std::atomic<int> m_sleepers{0};
 		std::atomic<size_t> m_next{0};
 		std::function<void(size_t, size_t)> const* m_body = nullptr;

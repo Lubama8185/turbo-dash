@@ -1,8 +1,8 @@
 # Turbo Dash
 
-A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster on Windows (and, as an experimental beta, Android), **without changing how the game looks or plays**. No textures, effects or physics are changed. It makes the game's own work cheaper: it skips needless waits for the graphics driver, spreads heavy work across CPU cores, waits less on RAM and skips work whose result wouldn't change.
+A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster on Windows (and, as an experimental beta, Android), **without changing how the game looks or plays**. No textures, effects or physics are changed (one optional accuracy fix does change physics slightly; it is [off by default](#optional-accuracy-fix)). It makes the game's own work cheaper: it skips needless waits for the graphics driver, spreads heavy work across CPU cores, waits less on RAM and skips work whose result wouldn't change.
 
-**How much it helps depends on the level:** 22% more FPS in a shader-heavy level and 16% in an extremely object-heavy one, but only 3-7% in most others we measured. See [Results](#results).
+**How much it helps depends on the level:** 83% more FPS in an extremely object-heavy level (v1.2.0 beta) and 20-22% in a shader-heavy one, but only 3-7% in most others we measured. See [Results](#results).
 
 contact me for bugs and stuff: lucascao8185@gmail.com
 
@@ -49,9 +49,9 @@ Then start the game. All settings are in Geode's mod list: Turbo Dash → settin
 | Faster batch drawing | On | Draws a batch of sprites with about 4 driver calls instead of 9. Small gain. New in v1.1.0. |
 | Faster visibility check | On | Replaces the game's "which objects are on screen" loop with an equivalent one that skips 4–5 function calls per object, and refreshes moved objects' on-screen boxes inline. |
 | Multi-core visibility check | On | Splits that check across CPU cores when 4096+ objects are near the camera. Same result as one core. |
-| Multi-core object moving | On | Moves big groups of objects (2048+, from move/rotate/follow triggers) on several cores at once. |
+| Multi-core object moving | On | Moves big groups of objects (2048+, from move/rotate/follow triggers) on several cores at once. Since v1.2.0, the helper cores also find out which objects changed level section. |
 | Multi-core particles | On | Updates particle systems on several cores when the level has 3000+ live particles. |
-| Memory prefetching | On | While moving objects, checking visibility and restarting, asks the CPU to load the next objects from RAM early. Doesn't change what the game does, only when memory is read. |
+| Memory prefetching | On | While moving objects, checking visibility and restarting, asks the CPU to load the next objects from RAM early. Since v1.2.0 also while updating the visible objects, which helps most in object-heavy levels. Doesn't change what the game does, only when memory is read. |
 | Skip unneeded section updates | On | Does the game's "did this object move into a new level section?" check inline and only calls the game when it really changed. |
 | Faster sprite drawing | On | While one sprite is prepared for drawing, the next sprites' memory is already on its way. Same calls in the same order. |
 | Skip unchanged text | On | Text labels (like the percentage) are only rebuilt when their text changes. |
@@ -64,6 +64,14 @@ Then start the game. All settings are in Geode's mod list: Turbo Dash → settin
 | Load level audio first | On | Loads every sound effect used by SFX triggers before the level starts (from the start position on), instead of freezing the first time each one plays. |
 | Keep song loaded on restart | On | Keeps the level's song open across deaths and restarts instead of reopening it each time (saves a 20–30 ms freeze). |
 | Keep Bismuth full-quality | On | If Bismuth is installed, turns off its "sprite meshes" option once, since it makes spike edges look jagged. |
+
+### Optional accuracy fix
+
+| Setting | Default | What it does |
+|---|---|---|
+| Precise moving and rotating objects | Off | Fixes rounding errors that GD 2.2 adds up 240 times per second: positions of objects moved by rotate, scale and advanced follow triggers, the angles of rotating objects, and the clock of moves longer than about a minute. New in v1.2.0. |
+
+**This is the only setting that changes gameplay.** Objects can end up in slightly different places, macros recorded without it can fail, and some levels may have been verified with the errors. Keep it off for leaderboard or demon list completions. It isn't an FPS feature.
 
 ### Testing tools
 
@@ -93,6 +101,19 @@ Not included on Android: skipping driver waits, faster batch drawing, the faster
 **Beta testing:** install the `.geode` from the [latest release](../../releases/latest). Turn on the **Profiler**, play a level, leave it through the pause menu, then open the launcher's logs (`geode-launcher://logs`) and share them in an issue with your phone model. Crashes, visual glitches, "it works fine" and before/after FPS numbers are all useful.
 
 ## Results
+
+### v1.2.0 beta
+
+| Level | All off | All on | Gain | Runs | Version |
+|---|---|---|---|---|---|
+| WHAT | 436 FPS | 797 FPS | **+83%** | 2 | beta.2 |
+| WHAT, heaviest quarter | 227 FPS | 618 FPS | **+172%** | 2 | beta.2 |
+| Skeletal Shenanigans | - | - | **+20.2%** | 1 | beta.1 |
+| Future Funk | 2,906 FPS | 3,019 FPS | +3.9% | 1 | beta.4 |
+
+Measured the same way as v1.1.0 below. The new version helps levels with huge numbers of moving and visible objects; other levels gain about as much as before.
+
+### v1.1.0
 
 ![Bar chart of average FPS with all features off and on. Skeletal Shenanigans 1,421 to 1,739, WHAT 456 to 527, Tidal Wave 2,668 to 2,842, Anathema 2,322 to 2,449, Future Funk II 2,360 to 2,443](docs/results.png)
 

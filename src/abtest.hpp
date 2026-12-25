@@ -12,7 +12,7 @@
 #include <vector>
 
 namespace turbo::ab {
-	enum Feature : int { DriverWaits, Quads, Sprites, Visibility, Moving, Particles, Text, FeatureCount };
+	enum Feature : int { DriverWaits, Quads, Sprites, Visibility, Moving, Particles, Text, VisibleLoop, FeatureCount };
 
 	using Switch = void (*)(bool on);
 	inline std::array<Switch, FeatureCount> g_switches{};
