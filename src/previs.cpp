@@ -18,6 +18,7 @@
 //
 // Safety: the patch is only applied if the bytes at both ends of the loop
 // match 2.2091 exactly. Otherwise it logs a warning and does nothing.
+#include "abtest.hpp"
 #include "prof.hpp"
 #include "memopt.hpp"
 #include "pool.hpp"
@@ -126,6 +127,7 @@ namespace {
 	}
 	constexpr int kAhead = 8;
 	bool g_parVis = false;
+	Patch* g_patch = nullptr;
 	constexpr size_t kMinParallelVis = 4096; // fewer objects: one core is faster
 }
 
@@ -374,6 +376,12 @@ $on_mod(Loaded) {
 			return;
 		}
 	}
+	g_patch = patch;
+	turbo::ab::offer(turbo::ab::Visibility, [](bool on) {
+		// Only the game thread runs this code, and it is between two frames.
+		auto res = on ? g_patch->enable() : g_patch->disable();
+		if (!res) log::error("Faster visibility check: switching failed: {}", res.unwrapErr());
+	});
 	g_parVis = Mod::get()->getSettingValue<bool>("parallel-visibility");
 	log::info("Faster visibility check: ON (memory prefetch {}, multi-core {}, moved objects {})",
 	          turbo::mem::g_prefetch ? "on" : "off", g_parVis ? "on" : "off",

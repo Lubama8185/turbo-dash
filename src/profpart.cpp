@@ -1,6 +1,7 @@
 // Profiler: particles. Times particle updates (CPU) and particle drawing,
 // and counts live particles and particle systems per frame. Only measures.
 // These hooks are only installed while the profiler is on.
+#include "abtest.hpp"
 #include "prof.hpp"
 
 #include <Geode/Geode.hpp>
@@ -14,7 +15,7 @@ using namespace turbo::prof;
 namespace {
 	template <class Self>
 	void disableUnlessProfiling(Self& self, char const* name) {
-		if (Mod::get()->getSettingValue<bool>("profiler")) return;
+		if (turbo::ab::profilerWanted()) return;
 		auto res = self.getHook(name);
 		if (res.isOk()) res.unwrap()->setAutoEnable(false);
 	}

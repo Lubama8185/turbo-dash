@@ -21,6 +21,7 @@
 //
 // The field offsets/bytes below are from GD 2.2091's libcocos2d.dll; if they
 // don't match, the feature turns itself off.
+#include "abtest.hpp"
 #include "pool.hpp"
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -195,6 +196,7 @@ $on_mod(Loaded) {
 		return;
 	}
 	g_enabled = true;
+	turbo::ab::offer(turbo::ab::Particles, [](bool on) { g_enabled = on; });
 	log::info("Multi-core particles: ON ({} helper threads, from {}+ live particles)",
 	          turbo::sharedPool().workers(), kMinParticles);
 }

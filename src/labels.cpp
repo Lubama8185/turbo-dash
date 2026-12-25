@@ -2,6 +2,8 @@
 // percentage counter), and each call rebuilds every letter sprite. When the
 // new text is identical to what the label already shows, the rebuild would
 // produce exactly the same result, so it is skipped.
+#include "abtest.hpp"
+
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCLabelBMFont.hpp>
 
@@ -29,5 +31,6 @@ class $modify(TurboLabel, CCLabelBMFont) {
 
 $on_mod(Loaded) {
 	g_labelCache = Mod::get()->getSettingValue<bool>("label-cache");
+	if (g_labelCache) turbo::ab::offer(turbo::ab::Text, [](bool on) { g_labelCache = on; });
 	log::info("Skip unchanged text: {}", g_labelCache ? "on" : "off");
 }

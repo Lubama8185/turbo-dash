@@ -6,6 +6,7 @@
 //   - CCPoolManager::pop: frees every object released during the frame
 // Audio file loading (FMOD) is timed wherever it happens.
 // These hooks are only installed while the profiler is on.
+#include "abtest.hpp"
 #include "prof.hpp"
 
 #include <Geode/Geode.hpp>
@@ -42,7 +43,7 @@ namespace {
 
 	template <class Self>
 	void disableUnlessProfiling(Self& self, std::initializer_list<char const*> names) {
-		if (Mod::get()->getSettingValue<bool>("profiler")) return;
+		if (turbo::ab::profilerWanted()) return;
 		for (auto name : names) {
 			auto res = self.getHook(name);
 			if (res.isOk()) res.unwrap()->setAutoEnable(false);

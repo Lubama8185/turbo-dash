@@ -28,6 +28,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCSpriteBatchNode.hpp>
 
+#include "abtest.hpp"
 #include "prof.hpp"
 
 #include <cstdint>
@@ -186,5 +187,6 @@ $on_mod(Loaded) {
 	g_blendFunc = reinterpret_cast<VoidUU>(dll + kBlendFunc);
 	g_drawQuads = reinterpret_cast<VoidPtr>(dll + kDrawQuads);
 	g_enabled = true;
+	turbo::ab::offer(turbo::ab::Sprites, [](bool on) { g_enabled = on; });
 	log::info("Faster sprite drawing: ON (batches of {}+ sprites)", kMinSprites);
 }

@@ -1,6 +1,9 @@
 # Turbo Dash
 
-A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster and smoother on Windows (and, as an experimental beta, Android), **without changing how the game looks or plays**. No textures, effects or physics are changed. It makes the game's own work cheaper: it spreads heavy work across CPU cores, waits less on RAM, skips work whose result wouldn't change, and stops Windows from slowing the game down.
+A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster on Windows (and, as an experimental beta, Android), **without changing how the game looks or plays**. No textures, effects or physics are changed. It makes the game's own work cheaper: it skips needless waits for the graphics driver, spreads heavy work across CPU cores, waits less on RAM and skips work whose result wouldn't change.
+
+**How much it helps depends on the level:** 22% more FPS in a shader-heavy level and 16% in an extremely object-heavy one, but only 3-7% in most others we measured. See [Results](#results).
+
 contact me for bugs and stuff: lucascao8185@gmail.com
 
 > Turbo Dash was written by **Claude**, Anthropic's AI model, working with [Lubama8185](https://github.com/Lubama8185): Claude reverse-engineered the game's code, wrote the mod and its tests, and tuned each feature from profiler logs of real play sessions; Lubama8185 tested every version in game.
@@ -40,6 +43,8 @@ Then start the game. All settings are in Geode's mod list: Turbo Dash → settin
 
 | Setting | Default | What it does |
 |---|---|---|
+| Skip graphics driver waits | On | GD's shader effects (and Mega Hack, at the end of every frame) ask the graphics driver for values the game already knows, and the game stops until the driver has caught up. This answers from memory instead, and keeps checking some answers with the driver. The feature that helps most. New in v1.1.0. |
+| Faster batch drawing | On | Draws a batch of sprites with about 4 driver calls instead of 9. Small gain. New in v1.1.0. |
 | Faster visibility check | On | Replaces the game's "which objects are on screen" loop with an equivalent one that skips 4–5 function calls per object, and refreshes moved objects' on-screen boxes inline. |
 | Multi-core visibility check | On | Splits that check across CPU cores when 4096+ objects are near the camera. Same result as one core. |
 | Multi-core object moving | On | Moves big groups of objects (2048+, from move/rotate/follow triggers) on several cores at once. |
@@ -58,12 +63,13 @@ Then start the game. All settings are in Geode's mod list: Turbo Dash → settin
 | Keep song loaded on restart | On | Keeps the level's song open across deaths and restarts instead of reopening it each time (saves a 20–30 ms freeze). |
 | Keep Bismuth full-quality | On | If Bismuth is installed, turns off its "sprite meshes" option once, since it makes spike edges look jagged. |
 
-### Profiler (for testing)
+### Testing tools
 
 | Setting | Default | What it does |
 |---|---|---|
 | Profiler | Off | Measures where each frame's time goes (physics, triggers, visibility, drawing, particles, restarts) and writes a summary plus the slowest frames to the Geode log when you leave a level. Costs a few percent FPS while on. |
 | Profiler: per-object counts | Off | Extra counters for diagnosis. Slows the game down a lot while on. |
+| Test all features in one run | Off | Compares "all off" and "all on" within one run by switching about every 15 ms, and writes the result to the Geode log when you leave the level through the pause menu. Use an uncapped FPS, and turn it off for normal play. |
 
 ## Android (experimental beta: testers wanted)
 
@@ -80,50 +86,34 @@ What the Android build includes:
 | Low input delay frames | Off | Same as on Windows. |
 | Profiler | Off | Same as on Windows, without the between-frame breakdown. |
 
-Not included on Android: the faster visibility check, section updates and sprite drawing, multi-core moving and particles, memory prefetching, audio preloading and the song cache. Those patch machine code found in the Windows version of the game; the Android game is a different program and would need its own reverse engineering.
+Not included on Android: skipping driver waits, faster batch drawing, the faster visibility check, section updates and sprite drawing, multi-core moving and particles, memory prefetching, audio preloading and the song cache. Those patch machine code found in the Windows version of the game; the Android game is a different program and would need its own reverse engineering.
 
 **Beta testing:** install the `.geode` from the latest pre-release on the [Releases](../../releases) page. Turn on the **Profiler**, play a level, leave it through the pause menu, then open the launcher's logs (`geode-launcher://logs`) and share them in an issue with your phone model. Crashes, visual glitches, "it works fine" and before/after FPS numbers are all useful.
 
 ## Results
 
-![Bar charts of average FPS with features off and on: six levels at full speed, 2 to 6 percent slower with features on, and four levels with screen capture running, 8 to 39 percent faster with features on](docs/level-comparison.png)
+![Bar chart of average FPS with all features off and on. Skeletal Shenanigans 1,421 to 1,739, WHAT 456 to 527, Tidal Wave 2,668 to 2,842, Anathema 2,322 to 2,449, Future Funk II 2,360 to 2,443](docs/results.png)
 
-**Short version:** on a fast PC running at full speed, the features currently cost 2-6% FPS. With screen capture running and FPS around 140-250, the same PC was 8-39% faster with them on. Tested on a Ryzen 5 5600X and RTX 5060, Windows, with the profiler on in every run.
+| Level | All off | All on | Gain | Range over runs | Runs |
+|---|---|---|---|---|---|
+| Skeletal Shenanigans | 1,421 FPS | 1,739 FPS | **+22.4%** | 21.8-23.4% | 4 |
+| WHAT | 456 FPS | 527 FPS | **+16.0%** | 13.6-18.3% | 2 |
+| Tidal Wave | 2,668 FPS | 2,842 FPS | +6.5% | 6.3-6.9% | 3 |
+| Anathema | 2,322 FPS | 2,449 FPS | +5.5% | 5.3-5.8% | 4 |
+| Future Funk II | 2,360 FPS | 2,443 FPS | +3.5% | - | 1 |
 
-### Full speed
+**How it was measured:** with "Test all features in one run". The mod switches its features on and off about every 15 ms while a level plays, so both sides see the same parts of the level. Ryzen 5 5600X, RTX 5060, 1920x1080, Windows, December 25, 2026, v1.1.0-beta.6 to beta.8.
 
-| Level | Features off | Features on | Change |
-|---|---|---|---|
-| Anathema | 2,071 FPS | 1,966 FPS | -5% |
-| Future Funk | 2,742 FPS | 2,602 FPS | -5% |
-| Future Funk II | 2,166 FPS | 2,090 FPS | -3% |
-| Skeletal Shenanigans | 1,274 FPS | 1,211 FPS | -5% |
-| Tidal Wave | 2,289 FPS | 2,240 FPS | -2% |
-| Verdant Landscape | 2,660 FPS | 2,504 FPS | -6% |
+**What to know before expecting the same:**
 
-- The features-on run was slower on all six levels and in 58 of the 60 level sections measured, so this is more than random variation.
-- The difference is 0.01-0.04 ms per frame. A 165 Hz screen shows a new frame every 6 ms.
-- Most of each level has little for the multi-core features to do, while the mod's own checks run every frame. That is the likely cause, but the features haven't been measured one by one yet.
-- Stutters were about the same: neither setup was consistently better for the slowest frame or for frames too slow for 165 Hz.
-- "Off" is the average of two runs, except Future Funk and Skeletal Shenanigans (one run). "On" is one run. v1.1.0-beta.2, December 24, 2026.
+- **This is one PC.** The biggest feature avoids waits in NVIDIA's driver. AMD and Intel graphics haven't been tested.
+- **Mega Hack was installed.** Most of the gain in Anathema and Tidal Wave comes from skipping a wait that Mega Hack causes, so expect less there without it. In Skeletal Shenanigans, about two thirds of the waiting came from GD's own shader effects.
+- **Levels at 2,000+ FPS gain the least.** There, the graphics card is already busy filling the screen 12-17 times per frame.
+- **Not included in these numbers:** the Windows timer and priority settings, loading and restart features, and the small cost of having the mod installed at all. None of these can be switched while a level is running.
+- **Stutters** weren't compared; this is about average FPS.
+- Runs that covered only part of a level, and one level that hit the FPS cap, are left out.
 
-### With screen capture running
-
-| Level | Features off | Features on | Change |
-|---|---|---|---|
-| Anathema | 146 FPS | 204 FPS | +39% |
-| Future Funk II | 141 FPS | 193 FPS | +37% |
-| Tidal Wave | 160 FPS | 210 FPS | +31% |
-| Verdant Landscape | 234 FPS | 254 FPS | +8% |
-
-Treat these as less certain:
-
-- It's one run each, on v1.11.0 (a test build from before v1.0.0).
-- Low input delay frames was active in the "on" runs, although it's off by default. Much of the gain may come from it.
-- The capture load may not have been the same: NVIDIA's capture library showed up in the logs of the "off" runs but not the "on" runs.
-- One or two sections per level are left out, where either run jumped far above its usual FPS.
-
-[Detailed Anathema chart with screen capture](docs/anathema-comparison.png)
+An earlier version of this page said the features cost 2-6% FPS. That came from comparing separate runs with the profiler on, before the driver-wait fix existed. Repeated runs with the same settings differ by about as much, so it wasn't a reliable comparison.
 
 ## If something looks wrong
 

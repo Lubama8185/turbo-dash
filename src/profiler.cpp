@@ -2,6 +2,7 @@
 // 165 Hz refresh, and a detailed breakdown of where frame time went
 // (physics, each trigger type, particles, visibility, drawing, ...), plus the
 // 10 slowest frames with their own breakdown. Restarts are split into steps.
+#include "abtest.hpp"
 #include "pool.hpp"
 #include "prof.hpp"
 
@@ -366,6 +367,6 @@ class $modify(TurboProfPlayLayer, PlayLayer) {
 };
 
 $on_mod(Loaded) {
-	g_on = Mod::get()->getSettingValue<bool>("profiler");
+	g_on = turbo::ab::profilerWanted();
 	log::info("Profiler: {}", g_on ? "on (detailed breakdown + slowest frames)" : "off");
 }

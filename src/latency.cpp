@@ -2,6 +2,7 @@
 // frame when FPS is low (under ~500). Testing showed it costs a lot of speed
 // when the CPU is the bottleneck, so it is opt-in.
 // Also times swapBuffers for the profiler ("present").
+#include "abtest.hpp"
 #include "prof.hpp"
 
 #include <Geode/Geode.hpp>
@@ -40,6 +41,8 @@ class $modify(TurboFrameView, CCEGLView) {
 };
 
 $on_mod(Loaded) {
-	g_lowLatencySetting = Mod::get()->getSettingValue<bool>("low-latency-frames");
+	// Off during the feature test: it switches itself with the FPS, which
+	// would drown out the differences being measured.
+	g_lowLatencySetting = Mod::get()->getSettingValue<bool>("low-latency-frames") && !turbo::ab::wanted();
 	log::info("Low input delay frames: {}", g_lowLatencySetting ? "adaptive (only below ~500 FPS)" : "off");
 }

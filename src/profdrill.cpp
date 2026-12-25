@@ -1,6 +1,7 @@
 // Profiler drill-down: times the routines inside "move triggers" and
 // "visibility", and counts how many objects get moved / recolored per frame.
 // Everything here only measures; it never changes what the game does.
+#include "abtest.hpp"
 #include "prof.hpp"
 
 #include <Geode/Geode.hpp>
@@ -20,7 +21,7 @@ namespace {
 	// are only installed when "Profiler: per-object counts" is on.
 	bool perObjectHooksWanted() {
 		auto mod = Mod::get();
-		return mod->getSettingValue<bool>("profiler") && mod->getSettingValue<bool>("profiler-detail");
+		return turbo::ab::profilerWanted() && mod->getSettingValue<bool>("profiler-detail");
 	}
 
 	template <class Self>

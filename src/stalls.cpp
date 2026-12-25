@@ -19,7 +19,10 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#include "abtest.hpp"
 #include <windows.h>
+
+#include "stackwalk.hpp"
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCDirector.hpp>
@@ -55,36 +58,6 @@ namespace {
 		return t.QuadPart;
 	}
 	double msSince(int64_t start) { return (qpcNow() - start) * 1000.0 / g_qpcFreq; }
-
-	// Walks the paused thread's stack using the unwind tables every x64 module
-	// has. Nothing here allocates memory or takes locks the paused thread
-	// might be holding.
-	int captureStack(HANDLE thread, DWORD64* out) {
-		CONTEXT ctx{};
-		ctx.ContextFlags = CONTEXT_FULL;
-		if (!GetThreadContext(thread, &ctx)) return 0;
-		int n = 0;
-		for (; n < kMaxFrames && ctx.Rip; ++n) {
-			out[n] = ctx.Rip;
-			DWORD64 imageBase = 0;
-			auto entry = RtlLookupFunctionEntry(ctx.Rip, &imageBase, nullptr);
-			if (entry) {
-				void* handlerData = nullptr;
-				DWORD64 establisher = 0;
-				RtlVirtualUnwind(UNW_FLAG_NHANDLER, imageBase, ctx.Rip, entry, &ctx, &handlerData, &establisher, nullptr);
-			} else if (n == 0) {
-				// Leaf function: the return address is right on top of the stack.
-				if (ctx.Rsp < g_stackLow || ctx.Rsp + 8 > g_stackHigh) { ++n; break; }
-				ctx.Rip = *reinterpret_cast<DWORD64*>(ctx.Rsp);
-				ctx.Rsp += 8;
-			} else {
-				++n; // code without unwind info (e.g. a hook trampoline): stop here
-				break;
-			}
-			if (ctx.Rsp < g_stackLow || ctx.Rsp >= g_stackHigh) { ++n; break; }
-		}
-		return n;
-	}
 
 	std::string describe(DWORD64 address) {
 		HMODULE mod = nullptr;
@@ -129,7 +102,7 @@ namespace {
 			if (g_frameStart.load(std::memory_order_acquire) != start) continue;
 
 			if (SuspendThread(g_gameThread) == static_cast<DWORD>(-1)) continue;
-			int const n = captureStack(g_gameThread, frames.data());
+			int const n = turbo::captureStack(g_gameThread, g_stackLow, g_stackHigh, frames.data(), kMaxFrames);
 			ResumeThread(g_gameThread);
 
 			std::string chain;
@@ -147,7 +120,7 @@ namespace {
 
 class $modify(TurboStallDirector, CCDirector) {
 	static void onModify(auto& self) {
-		if (Mod::get()->getSettingValue<bool>("profiler")) return;
+		if (turbo::ab::profilerWanted()) return;
 		if (auto res = self.getHook("cocos2d::CCDirector::drawScene"); res.isOk()) res.unwrap()->setAutoEnable(false);
 	}
 	void drawScene() {

@@ -14,6 +14,7 @@
 //
 // The field offsets below were read from the 2.2091 disassembly; this file
 // must be re-checked for any other GD version.
+#include "abtest.hpp"
 #include "memopt.hpp"
 #include "pool.hpp"
 #include "prof.hpp"
@@ -38,6 +39,7 @@ using namespace turbo::prof;
 
 namespace {
 	bool g_parallel = false;
+	bool g_active = true; // only turned off by the feature test
 	constexpr size_t kMinObjects = 2048;  // below this, threading costs more than it saves
 	constexpr size_t kChunk = 512;
 
@@ -122,8 +124,8 @@ class $modify(TurboMoveObjects, GJBaseGameLayer) {
 		if (objects) count(Counter::CntMoved, static_cast<int>(objects->count()));
 		Scope scope(Zone::MoveObjs);
 
-		bool const useParallel = g_parallel && objects && objects->data && objects->data->num >= kMinObjects;
-		bool const useSerial = !useParallel && (turbo::mem::g_prefetch || g_fastSections) && objects && objects->data &&
+		bool const useParallel = g_active && g_parallel && objects && objects->data && objects->data->num >= kMinObjects;
+		bool const useSerial = g_active && !useParallel && (turbo::mem::g_prefetch || g_fastSections) && objects && objects->data &&
 		                       objects->data->num >= kMinPrefetch;
 		if (useSerial) {
 			moveSerialPrefetch(objects, dx, dy);
@@ -235,5 +237,8 @@ $on_mod(Loaded) {
 		log::info("Multi-core object moving: ON ({} helper threads, groups of {}+ objects)", workers, kMinObjects);
 	} else {
 		log::info("Multi-core object moving: off");
+	}
+	if (g_parallel || g_fastSections || turbo::mem::g_prefetch) {
+		turbo::ab::offer(turbo::ab::Moving, [](bool on) { g_active = on; });
 	}
 }
