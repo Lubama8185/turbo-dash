@@ -86,25 +86,44 @@ Not included on Android: the faster visibility check, section updates and sprite
 
 ## Results
 
-![Bar charts comparing Anathema with Turbo Dash's features off and on: FPS in each part of the level, and milliseconds per frame by step](docs/anathema-comparison.png)
+![Bar charts of average FPS with features off and on: six levels at full speed, 2 to 6 percent slower with features on, and four levels with screen capture running, 8 to 39 percent faster with features on](docs/level-comparison.png)
 
-The heavy level *Anathema*, played once with every feature off and once with them on, with screen capture running (Ryzen 5 5600X, RTX 5060, Windows):
+**Short version:** on a fast PC running at full speed, the features currently cost 2-6% FPS. With screen capture running and FPS around 140-250, the same PC was 8-39% faster with them on. Tested on a Ryzen 5 5600X and RTX 5060, Windows, with the profiler on in every run.
 
-| | Features off | Features on | Change |
+### Full speed
+
+| Level | Features off | Features on | Change |
 |---|---|---|---|
-| Average FPS, 8 comparable sections | 146 | 204 | +39% |
-| Time per frame, same sections | 6.85 ms | 4.91 ms | -28% |
-| Average FPS, whole level | 186 | 221 | +19% |
-| Slowest single frame, whole level | 25.5 ms | 29.7 ms | 4.2 ms slower |
+| Anathema | 2,071 FPS | 1,966 FPS | -5% |
+| Future Funk | 2,742 FPS | 2,602 FPS | -5% |
+| Future Funk II | 2,166 FPS | 2,090 FPS | -3% |
+| Skeletal Shenanigans | 1,274 FPS | 1,211 FPS | -5% |
+| Tidal Wave | 2,289 FPS | 2,240 FPS | -2% |
+| Verdant Landscape | 2,660 FPS | 2,504 FPS | -6% |
 
-How to read this:
+- The features-on run was slower on all six levels and in 58 of the 60 level sections measured, so this is more than random variation.
+- The difference is 0.01-0.04 ms per frame. A 165 Hz screen shows a new frame every 6 ms.
+- Most of each level has little for the multi-core features to do, while the mod's own checks run every frame. That is the likely cause, but the features haven't been measured one by one yet.
+- Stutters were about the same: neither setup was consistently better for the slowest frame or for frames too slow for 165 Hz.
+- "Off" is the average of two runs, except Future Funk and Skeletal Shenanigans (one run). "On" is one run. v1.1.0-beta.2, December 24, 2026.
 
-- **It's one run each**, so expect some run-to-run variation. The profiler was on in both.
-- **70-80% and 80-90% are left out of the 8-section average.** Each run jumped to unusually high FPS in one of them, so they don't compare like with like. They are still in the whole-level numbers.
-- **Low input delay frames was on in the "on" run**, although it's off by default. It changes how time is split between drawing and showing the frame, and default settings may give a different result.
-- **The slowest frames didn't improve.** In both runs, the slowest one was spent waiting on the graphics driver and screen capture.
+### With screen capture running
 
-Without screen capture, the same PC ran the level at about 2,300-2,400 FPS with the features on. There is no matching "off" run for that yet. Gains depend on the level.
+| Level | Features off | Features on | Change |
+|---|---|---|---|
+| Anathema | 146 FPS | 204 FPS | +39% |
+| Future Funk II | 141 FPS | 193 FPS | +37% |
+| Tidal Wave | 160 FPS | 210 FPS | +31% |
+| Verdant Landscape | 234 FPS | 254 FPS | +8% |
+
+Treat these as less certain:
+
+- It's one run each, on v1.11.0 (a test build from before v1.0.0).
+- Low input delay frames was active in the "on" runs, although it's off by default. Much of the gain may come from it.
+- The capture load may not have been the same: NVIDIA's capture library showed up in the logs of the "off" runs but not the "on" runs.
+- One or two sections per level are left out, where either run jumped far above its usual FPS.
+
+[Detailed Anathema chart with screen capture](docs/anathema-comparison.png)
 
 ## If something looks wrong
 
