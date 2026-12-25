@@ -73,7 +73,7 @@ Then start the game. All settings are in Geode's mod list: Turbo Dash → settin
 
 ## Android (experimental beta: testers wanted)
 
-Turbo Dash v1.1.0 betas also run on Android through the [Geode Android launcher](https://github.com/geode-sdk/android-launcher). **It has not been tested on a real phone yet**, so expect rough edges and please report how it goes.
+Turbo Dash v1.1.0 and later also run on Android through the [Geode Android launcher](https://github.com/geode-sdk/android-launcher). **It has not been tested on a real phone yet**, so expect rough edges and please report how it goes.
 
 What the Android build includes:
 
@@ -88,7 +88,7 @@ What the Android build includes:
 
 Not included on Android: skipping driver waits, faster batch drawing, the faster visibility check, section updates and sprite drawing, multi-core moving and particles, memory prefetching, audio preloading and the song cache. Those patch machine code found in the Windows version of the game; the Android game is a different program and would need its own reverse engineering.
 
-**Beta testing:** install the `.geode` from the latest pre-release on the [Releases](../../releases) page. Turn on the **Profiler**, play a level, leave it through the pause menu, then open the launcher's logs (`geode-launcher://logs`) and share them in an issue with your phone model. Crashes, visual glitches, "it works fine" and before/after FPS numbers are all useful.
+**Beta testing:** install the `.geode` from the [latest release](../../releases/latest). Turn on the **Profiler**, play a level, leave it through the pause menu, then open the launcher's logs (`geode-launcher://logs`) and share them in an issue with your phone model. Crashes, visual glitches, "it works fine" and before/after FPS numbers are all useful.
 
 ## Results
 
