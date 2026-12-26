@@ -30,6 +30,7 @@
 
 #include "abtest.hpp"
 #include "cpusample.hpp"
+#include "loadtimer.hpp"
 #include "limits.hpp"
 
 #include <Geode/Geode.hpp>
@@ -97,7 +98,7 @@ namespace {
 		g_haveLast = false;
 		g_attempt = 0;
 		g_drawCounts = {};
-		turbo::sample::clear();
+		if (!turbo::loadtimer::g_sampling) turbo::sample::clear();
 		turbo::limits::begin();
 	}
 
@@ -169,9 +170,9 @@ class $modify(TurboTestDirector, CCDirector) {
 	static void onModify(auto& self) { disableUnlessTesting(self, {"cocos2d::CCDirector::drawScene"}); }
 	void drawScene() {
 		auto pl = PlayLayer::get();
-		if (!pl || !g_ready || g_versions.size() < 2) {
+		if (!pl || !g_ready || g_versions.size() < 2 || turbo::loadtimer::g_sampling) {
 			g_haveLast = false;
-			turbo::sample::setRunning(false);
+			if (!turbo::loadtimer::g_sampling) turbo::sample::setRunning(false);
 			CCDirector::drawScene();
 			return;
 		}

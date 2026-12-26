@@ -2,7 +2,7 @@
 
 A [Geode](https://geode-sdk.org) mod that makes Geometry Dash run faster on Windows (and, as an experimental beta, Android), **without changing how the game looks or plays**. No textures, effects or physics are changed (one optional accuracy fix does change physics slightly; it is [off by default](#optional-accuracy-fix)). It makes the game's own work cheaper: it skips needless waits for the graphics driver, spreads heavy work across CPU cores, waits less on RAM and skips work whose result wouldn't change.
 
-**How much it helps depends on the level:** 83% more FPS in an extremely object-heavy level (v1.2.0 beta) and 20-22% in a shader-heavy one, but only 3-7% in most others we measured. See [Results](#results).
+**How much it helps depends on the level:** more than twice the FPS in one extremely object-heavy level, 62% more in another and 20% in a shader-heavy one, but only 3-7% in most others we measured. See [Results](#results).
 
 contact me for bugs and stuff: lucascao8185@gmail.com
 
@@ -61,6 +61,8 @@ Then start the game. All settings are in Geode's mod list: Turbo Dash → settin
 | Setting | Default | What it does |
 |---|---|---|
 | Fast loading | On | Loads all sprite sheets on every CPU thread at once, so the game starts faster. Turns itself off if Blaze is installed. |
+| Faster startup | Off | Unpacks GD's two save files at the same time on other CPU cores while the game starts, and skips short waits on the loading screen. Saves roughly 0.3 seconds on our test PC with 76 MB of saves. Your saves are only read, and GD uses the result only if it matches the file exactly. New in v1.2.0 and only lightly tested. |
+| Faster level loading | Off | Creates more of a level's objects per frame while it loads, which cuts waiting with VSync or an FPS cap. We saw no clear difference without a cap. New in v1.2.0 and only lightly tested. |
 | Load level audio first | On | Loads every sound effect used by SFX triggers before the level starts (from the start position on), instead of freezing the first time each one plays. |
 | Keep song loaded on restart | On | Keeps the level's song open across deaths and restarts instead of reopening it each time (saves a 20–30 ms freeze). |
 | Keep Bismuth full-quality | On | If Bismuth is installed, turns off its "sprite meshes" option once, since it makes spike edges look jagged. |
@@ -102,30 +104,32 @@ Not included on Android: skipping driver waits, faster batch drawing, the faster
 
 ## Results
 
-### v1.2.0 beta
+### v1.2.0
 
-| Level | All off | All on | Gain | Runs | Version |
+![Bar chart of average FPS with all features off and on. WHAT 435 to 926, Golden Future II 424 to 685, Skeletal Shenanigans 1,474 to 1,772, Future Funk 2,905 to 3,017](docs/results.png)
+
+| Level | All off | All on | Gain | Runs | Measured with |
 |---|---|---|---|---|---|
-| WHAT | 436 FPS | 797 FPS | **+83%** | 2 | beta.2 |
-| WHAT, heaviest quarter | 227 FPS | 618 FPS | **+172%** | 2 | beta.2 |
-| Skeletal Shenanigans | - | - | **+20.2%** | 1 | beta.1 |
-| Future Funk | 2,906 FPS | 3,019 FPS | +3.9% | 1 | beta.4 |
+| WHAT | 435 FPS | 926 FPS | **+113%** | 2 | v1.2.0-beta.2 |
+| Golden Future II | 424 FPS | 685 FPS | **+62%** | 1 | v1.2.0-beta.7 |
+| Skeletal Shenanigans | 1,474 FPS | 1,772 FPS | **+20.2%** | 1 | v1.2.0-beta.1 |
+| Future Funk | 2,905 FPS | 3,017 FPS | **+3.8%** | 1 | v1.2.0-beta.4 |
 
-Measured the same way as v1.1.0 below. The new version helps levels with huge numbers of moving and visible objects; other levels gain about as much as before.
+These are test builds of v1.2.0; the Skeletal Shenanigans run was before the faster multi-core moving was added. In the Golden Future II and Future Funk runs, the optional accuracy fix was on for both sides. In the heaviest quarter of WHAT, the average went from 227 to 549 FPS.
 
 ### v1.1.0
 
-![Bar chart of average FPS with all features off and on. Skeletal Shenanigans 1,421 to 1,739, WHAT 456 to 527, Tidal Wave 2,668 to 2,842, Anathema 2,322 to 2,449, Future Funk II 2,360 to 2,443](docs/results.png)
+Tidal Wave, Anathema and Future Funk II haven't been measured again yet.
 
 | Level | All off | All on | Gain | Range over runs | Runs |
 |---|---|---|---|---|---|
-| Skeletal Shenanigans | 1,421 FPS | 1,739 FPS | **+22.4%** | 21.8-23.4% | 4 |
-| WHAT | 456 FPS | 527 FPS | **+16.0%** | 13.6-18.3% | 2 |
-| Tidal Wave | 2,668 FPS | 2,842 FPS | +6.5% | 6.3-6.9% | 3 |
-| Anathema | 2,322 FPS | 2,449 FPS | +5.5% | 5.3-5.8% | 4 |
-| Future Funk II | 2,360 FPS | 2,443 FPS | +3.5% | - | 1 |
+| Skeletal Shenanigans | 1,421 FPS | 1,739 FPS | +22.4% | 21.6-23.2% | 4 |
+| WHAT | 454 FPS | 531 FPS | +17.1% | 14.7-19.3% | 2 |
+| Tidal Wave | 2,668 FPS | 2,847 FPS | +6.7% | 6.4-7.1% | 3 |
+| Anathema | 2,321 FPS | 2,448 FPS | +5.5% | 5.2-5.8% | 4 |
+| Future Funk II | 2,360 FPS | 2,432 FPS | +3.1% | - | 1 |
 
-**How it was measured:** with "Test all features in one run". The mod switches its features on and off about every 15 ms while a level plays, so both sides see the same parts of the level. Ryzen 5 5600X, RTX 5060, 1920x1080, Windows, December 25, 2026, v1.1.0-beta.6 to beta.8.
+**How it was measured:** with "Test all features in one run". The mod switches its features on and off about every 15 ms while a level plays, so both sides see the same parts of the level. FPS here is 1000 divided by the average milliseconds per frame, and the gain compares those two numbers. Ryzen 5 5600X, RTX 5060, 1920x1080, Windows, December 25, 2026; v1.1.0 numbers are from beta.6 to beta.8.
 
 **What to know before expecting the same:**
 
@@ -135,6 +139,8 @@ Measured the same way as v1.1.0 below. The new version helps levels with huge nu
 - **Not included in these numbers:** the Windows timer and priority settings, loading and restart features, and the small cost of having the mod installed at all. None of these can be switched while a level is running.
 - **Stutters** weren't compared; this is about average FPS.
 - Runs that covered only part of a level, and one level that hit the FPS cap, are left out.
+
+For a few hours, this page listed +83% for WHAT. That was the typical gain at any one moment, which isn't the gain in average FPS. The numbers above are recalculated from the same runs.
 
 An earlier version of this page said the features cost 2-6% FPS. That came from comparing separate runs with the profiler on, before the driver-wait fix existed. Repeated runs with the same settings differ by about as much, so it wasn't a reliable comparison.
 

@@ -6,8 +6,9 @@
 	},
 	"id": "lubama8185.turbo-dash",
 	"name": "Turbo Dash",
-	"version": "v1.2.0-beta.4",
+	"version": "v1.2.0",
 	"developer": "Lubama8185",
+	"early-load": true,
 	"description": "Faster Geometry Dash with zero change to how the game looks or plays. Full feature set on Windows; Android support is an experimental beta.",
 	"settings": {
 		"fast-loading": {
@@ -15,6 +16,20 @@
 			"name": "Fast loading (all CPU threads)",
 			"description": "Loads all of GD's textures and sprite sheets at the same time across every CPU thread instead of one by one, so the game starts faster. Uses Async Load API. Turns itself off if Blaze is installed.",
 			"default": true,
+			"requires-restart": true
+		},
+		"fast-saves": {
+			"type": "bool",
+			"name": "Faster startup (unpack saves early)",
+			"description": "GD unpacks your two save files one after the other before its window is ready, which takes long if you have many levels saved. This unpacks both at once on other CPU cores, and skips short waits on the loading screen. New and only lightly tested, so off by default. Your save files are only read, and GD uses the result only if it matches the file exactly. (Windows only; does nothing on Android.)",
+			"default": false,
+			"requires-restart": true
+		},
+		"fast-level-loading": {
+			"type": "bool",
+			"name": "Faster level loading",
+			"description": "GD creates a level's objects in up to 100 portions and waits for a whole frame between them. This creates as many as fit in 33 ms per frame, so big levels can open sooner, most of all with VSync or an FPS cap. New and only lightly tested, so off by default. (Windows only; does nothing on Android.)",
+			"default": false,
 			"requires-restart": true
 		},
 		"timer-resolution": {
@@ -160,6 +175,13 @@
 			"type": "bool",
 			"name": "Precise moving and rotating objects (changes physics)",
 			"description": "Fixes GD 2.2 accuracy bugs: positions and angles of rotating and scaling objects are rounded on every physics step and slowly drift, and moves longer than about a minute run slightly late. This keeps them exact. Unlike the rest of this mod, it changes gameplay slightly: objects can end up in slightly different places, macros recorded without it can fail, and some levels may have been verified with the drift. Turn it off for leaderboard or demon list completions. (Windows only; does nothing on Android.)",
+			"default": false,
+			"requires-restart": true
+		},
+		"loading-timer": {
+			"type": "bool",
+			"name": "Loading timer",
+			"description": "For testing. Measures how long starting the game and opening levels takes, and writes it to the Geode log. Opens levels alternately without and with Faster level loading, to compare them. (Windows only; does nothing on Android.)",
 			"default": false,
 			"requires-restart": true
 		},

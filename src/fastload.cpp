@@ -3,6 +3,10 @@
 // CPU thread (decoding PNGs and parsing plists in parallel). GD's own loading
 // steps then run as usual and find everything already in the texture cache,
 // so the game ends up with exactly the same textures.
+//
+// GD also waits at least 10 ms (and one frame) between its loading steps, to
+// move the progress bar. With "Faster startup" on (Windows), steps are run
+// right after each other for up to 30 ms at a time instead.
 #include <Geode/Geode.hpp>
 #include <Geode/modify/LoadingLayer.hpp>
 #include <AsyncLoad/Manager.hpp>
@@ -74,6 +78,20 @@ class $modify(TurboLoadingLayer, LoadingLayer) {
 		if (m_loadStep == 0 && fastLoadingWanted()) {
 			preloadEverythingInParallel();
 		}
+		int before = m_loadStep;
 		LoadingLayer::loadAssets();
+#ifdef GEODE_IS_WINDOWS
+		// Every step but the last ends by scheduling the next one. Do that one
+		// now instead. The last one (14, opens the menu) is left to the game.
+		constexpr int kLastStep = 14;
+		if (!Mod::get()->getSettingValue<bool>("fast-saves")) return;
+		auto const start = std::chrono::steady_clock::now();
+		while (m_loadStep == before + 1 && m_loadStep < kLastStep &&
+		       std::chrono::steady_clock::now() - start < std::chrono::milliseconds(30)) {
+			CCDirector::sharedDirector()->getActionManager()->removeAllActionsFromTarget(this);
+			before = m_loadStep;
+			LoadingLayer::loadAssets();
+		}
+#endif
 	}
 };
